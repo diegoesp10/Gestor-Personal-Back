@@ -1,4 +1,4 @@
-﻿# Aplica las migraciones en el SQL Server de ConnectionStrings:Gestor (secrets.json).
+﻿# Aplica las migraciones en el SQL Server de ConnectionStrings:DatabaseConnection (secrets.json).
 # Si encuentra un .env con APP_PASSWORD, crea también gestor_app, el usuario limitado de Docker.
 # Se puede repetir sin riesgo: no borra datos ni cambia un usuario existente.
 param([string]$EnvFile = (Join-Path $PSScriptRoot '..\.env'))

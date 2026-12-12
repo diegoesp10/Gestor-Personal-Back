@@ -9,14 +9,14 @@ Necesitas el SDK de .NET 11 y SQL Server.
 1. Guarda la conexión en `secrets.json`, fuera del repositorio:
 
    ```powershell
-   dotnet user-secrets set "ConnectionStrings:Gestor" "Data Source=localhost;Initial Catalog=GestorPersonal;Integrated Security=True;Encrypt=False"
+   dotnet user-secrets set "ConnectionStrings:DatabaseConnection" "Data Source=localhost;Initial Catalog=GestorPersonal;Integrated Security=True;Encrypt=False"
    ```
 
 2. Crea la base de datos con `powershell -ExecutionPolicy Bypass -File .\preparar-bd.ps1`.
 3. Abre `GestorPersonal.slnx` y pulsa F5, o ejecuta `dotnet run`. La API arranca en http://localhost:5190 y `/docs` muestra los endpoints (solo en desarrollo).
 4. Crea el primer usuario desde la web. El alta se cierra en cuanto existe uno.
 
-Fuera de desarrollo, define la conexión con la variable de entorno `ConnectionStrings__Gestor`.
+Fuera de desarrollo, define la conexión con la variable de entorno `ConnectionStrings__DatabaseConnection`.
 
 ## Migraciones
 
