@@ -1,0 +1,36 @@
+# Compilación
+bin/
+obj/
+artifacts/
+TestResults/
+
+# Visual Studio, Rider y VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.local.json
+
+# Entorno y credenciales: la conexión va en secrets.json (dotnet user-secrets)
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.*.json
+*.pfx
+*.pem
+*.key
+
+# Datos personales y copias de seguridad
+datos/
+*.bak
+*.mdf
+*.ldf
+*.csv
+*.xls*
+
+# Sistema y registros
+*.log
+.DS_Store
+Thumbs.db
