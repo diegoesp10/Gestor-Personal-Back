@@ -14,9 +14,13 @@ Necesitas el SDK de .NET 11 y SQL Server.
 
 2. Crea la base de datos con `powershell -ExecutionPolicy Bypass -File .\preparar-bd.ps1`.
 3. Abre `GestorPersonal.slnx` y pulsa F5, o ejecuta `dotnet run`. La API arranca en http://localhost:5190 y `/docs` muestra los endpoints (solo en desarrollo).
-4. Crea el primer usuario desde la web. El alta se cierra en cuanto existe uno.
+4. Guarda la respuesta que permite crear usuarios y abre `/crearusuario` en la web. Sin ella, el alta está cerrada:
 
-Fuera de desarrollo, define la conexión con la variable de entorno `ConnectionStrings__DatabaseConnection`.
+   ```powershell
+   dotnet user-secrets set "Signup:Answer" "tu-respuesta"
+   ```
+
+Fuera de desarrollo, define la conexión con la variable de entorno `ConnectionStrings__DatabaseConnection` y la respuesta con `Signup__Answer`.
 
 ## Migraciones
 
@@ -31,4 +35,4 @@ Fuera de desarrollo, define la conexión con la variable de entorno `ConnectionS
 - `Documentation`: referencia visual de la API.
 - `Banking`: punto de partida para futuras conexiones bancarias.
 
-Las contraseñas se guardan como hash con sal (PBKDF2).
+Cada gasto y cuenta pertenece a un usuario, y la API solo devuelve o modifica los del usuario de la sesión. Las contraseñas se guardan como hash con sal (PBKDF2).

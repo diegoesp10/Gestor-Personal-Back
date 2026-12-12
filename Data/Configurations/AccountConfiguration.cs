@@ -10,9 +10,11 @@ internal sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
     {
         builder.ToTable("accounts", "dbo");
         builder.Property(a => a.Id).HasColumnName("id");
+        builder.Property(a => a.UserId).HasColumnName("user_id");
         builder.Property(a => a.Provider).HasColumnName("provider").HasMaxLength(80);
         builder.Property(a => a.ExternalId).HasColumnName("external_id").HasMaxLength(200);
         builder.Property(a => a.Name).HasColumnName("name").HasMaxLength(120);
-        builder.HasIndex(a => new { a.Provider, a.ExternalId }).IsUnique();
+        builder.HasOne<User>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.NoAction);
+        builder.HasIndex(a => new { a.UserId, a.Provider, a.ExternalId }).IsUnique();
     }
 }

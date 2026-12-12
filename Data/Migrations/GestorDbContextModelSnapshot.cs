@@ -16,7 +16,7 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212215809_EliminarImportacionInicial";
+    public override string LastMigrationId => "20261212220452_DatosPorUsuario";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -54,9 +54,13 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(80)")
                     .HasColumnName("provider");
 
+                b.Property<long>("UserId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("user_id");
+
                 b.HasKey("Id");
 
-                b.HasIndex("Provider", "ExternalId")
+                b.HasIndex("UserId", "Provider", "ExternalId")
                     .IsUnique();
 
                 b.ToTable("accounts", "dbo");
@@ -112,15 +116,19 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(100)")
                     .HasColumnName("title");
 
-                b.HasKey("Id");
+                b.Property<long>("UserId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("user_id");
 
-                b.HasIndex("Date")
-                    .HasDatabaseName("by_date");
+                b.HasKey("Id");
 
                 b.HasIndex("AccountId", "ExternalId")
                     .IsUnique()
                     .HasDatabaseName("bank_entry")
                     .HasFilter("[account_id] IS NOT NULL AND [external_id] IS NOT NULL");
+
+                b.HasIndex("UserId", "Date")
+                    .HasDatabaseName("by_user_date");
 
                 b.ToTable("expenses", "dbo", t =>
                     {
@@ -162,12 +170,27 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("users", "dbo");
             });
 
+        modelBuilder.Entity("GestorPersonal.Domain.Account", b =>
+            {
+                b.HasOne("GestorPersonal.Domain.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("GestorPersonal.Domain.Expense", b =>
             {
                 b.HasOne("GestorPersonal.Domain.Account", null)
                     .WithMany()
                     .HasForeignKey("AccountId")
                     .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("GestorPersonal.Domain.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
             });
 #pragma warning restore 612, 618
     }

@@ -1,20 +1,32 @@
 using GestorPersonal.Data;
+using GestorPersonal.Domain;
+using GestorPersonal.Features.Auth;
 using Microsoft.EntityFrameworkCore;
 
 namespace GestorPersonal.Features.Expenses;
 
-public sealed class ExpenseService(GestorDbContext db)
+public sealed class ExpenseService(GestorDbContext db, CurrentUser user)
 {
     private const string ManualOrigin = "Manual";
 
-    public Task<List<ExpenseResponse>> ListAsync(CancellationToken token) => db.Expenses
+    // Única puerta a la tabla: nadie puede leer, editar ni borrar gastos de otro usuario.
+    private IQueryable<Expense> Mine
+    {
+        get
+        {
+            var userId = user.Id;
+            return db.Expenses.Where(e => e.UserId == userId);
+        }
+    }
+
+    public Task<List<ExpenseResponse>> ListAsync(CancellationToken token) => Mine
         .OrderByDescending(e => e.Date).ThenByDescending(e => e.Id)
         .Select(e => new ExpenseResponse(e.Id, e.Date, e.Title, e.Category, e.Cents, e.Included, e.Origin))
         .ToListAsync(token);
 
     public async Task<long> CreateAsync(ExpenseRequest request, CancellationToken token)
     {
-        var expense = request.ToExpense(ManualOrigin);
+        var expense = request.ToExpense(user.Id, ManualOrigin);
         db.Add(expense);
         await db.SaveChangesAsync(token);
         return expense.Id;
@@ -23,7 +35,7 @@ public sealed class ExpenseService(GestorDbContext db)
     public async Task<bool> UpdateAsync(long id, ExpenseRequest request, CancellationToken token)
     {
         var title = request.Title.Trim();
-        return await db.Expenses.Where(e => e.Id == id).ExecuteUpdateAsync(set => set
+        return await Mine.Where(e => e.Id == id).ExecuteUpdateAsync(set => set
             .SetProperty(e => e.Date, request.Date)
             .SetProperty(e => e.Title, title)
             .SetProperty(e => e.Category, request.Category)
@@ -32,5 +44,5 @@ public sealed class ExpenseService(GestorDbContext db)
     }
 
     public async Task<bool> DeleteAsync(long id, CancellationToken token)
-        => await db.Expenses.Where(e => e.Id == id).ExecuteDeleteAsync(token) == 1;
+        => await Mine.Where(e => e.Id == id).ExecuteDeleteAsync(token) == 1;
 }

@@ -10,9 +10,9 @@ public sealed record ExpenseRequest(DateOnly Date, string Title, string Category
         && Cents is > 0 and <= 999_999_999
         && (!Included || Category != ExpenseCategories.Card);
 
-    public Expense ToExpense(string origin) => new()
+    public Expense ToExpense(long userId, string origin) => new()
     {
-        Date = Date, Title = Title.Trim(), Category = Category, Cents = Cents, Included = Included, Origin = origin
+        UserId = userId, Date = Date, Title = Title.Trim(), Category = Category, Cents = Cents, Included = Included, Origin = origin
     };
 }
 

@@ -12,15 +12,20 @@ public static class AuthEndpoints
     {
         var group = app.MapGroup("/api").WithTags("Sesión");
 
-        group.MapGet("/setup", async (UserService users, CancellationToken token) =>
-                TypedResults.Ok(new SetupStatus(await users.NeedsSetupAsync(token))))
-            .WithSummary("Comprobar si falta crear el primer usuario");
-
-        group.MapPost("/setup", SetupAsync)
-            .WithSummary("Crear el primer usuario")
-            .WithDescription("Solo funciona mientras no haya ninguno. Contraseña de 12 a 128 caracteres.")
+        group.MapPost("/signup/check", (SignupCheckRequest request, SignupGate gate) =>
+                gate.Opens(request.Answer) ? Results.NoContent() : Results.StatusCode(StatusCodes.Status403Forbidden))
+            .WithSummary("Comprobar la respuesta que permite crear usuarios")
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status403Forbidden)
             .Produces(StatusCodes.Status429TooManyRequests)
-            .RequireRateLimiting(AuthServiceExtensions.LoginRateLimit);
+            .RequireRateLimiting(AuthServiceExtensions.SignupRateLimit);
+
+        group.MapPost("/signup", SignupAsync)
+            .WithSummary("Crear un usuario e iniciar su sesión")
+            .WithDescription("Exige la respuesta secreta. Contraseña de 12 a 128 caracteres.")
+            .Produces(StatusCodes.Status403Forbidden)
+            .Produces(StatusCodes.Status429TooManyRequests)
+            .RequireRateLimiting(AuthServiceExtensions.SignupRateLimit);
 
         group.MapPost("/login", LoginAsync)
             .WithSummary("Iniciar sesión")
@@ -36,11 +41,12 @@ public static class AuthEndpoints
             .RequireAuthorization();
     }
 
-    private static async Task<Results<Ok<SessionResponse>, BadRequest, Conflict>> SetupAsync(
-        SetupRequest request, UserService users, HttpContext context, CancellationToken token)
+    private static async Task<Results<Ok<SessionResponse>, StatusCodeHttpResult, BadRequest, Conflict>> SignupAsync(
+        SignupRequest request, SignupGate gate, UserService users, HttpContext context, CancellationToken token)
     {
+        if (!gate.Opens(request.Answer)) return TypedResults.StatusCode(StatusCodes.Status403Forbidden);
         if (!request.IsValid()) return TypedResults.BadRequest();
-        var user = await users.CreateFirstAsync(request.Username!, request.Password!, token);
+        var user = await users.CreateAsync(request.Username!, request.Password!, token);
         return user is null ? TypedResults.Conflict() : TypedResults.Ok(await SignInAsync(context, user));
     }
 

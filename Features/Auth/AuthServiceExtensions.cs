@@ -9,12 +9,16 @@ namespace GestorPersonal.Features.Auth;
 public static class AuthServiceExtensions
 {
     public const string LoginRateLimit = "login";
+    public const string SignupRateLimit = "signup";
 
     public static IServiceCollection AddGestorAuth(this IServiceCollection services)
     {
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddScoped<UserService>();
+        services.AddSingleton<SignupGate>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<CurrentUser>();
         services.AddDataProtection().UseEphemeralDataProtectionProvider();
         services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
         {
@@ -37,6 +41,12 @@ public static class AuthServiceExtensions
             {
                 limit.Window = TimeSpan.FromMinutes(1);
                 limit.PermitLimit = 12;
+            });
+            // Más estricto: la respuesta es corta y no debe poder adivinarse probando.
+            options.AddFixedWindowLimiter(SignupRateLimit, limit =>
+            {
+                limit.Window = TimeSpan.FromMinutes(10);
+                limit.PermitLimit = 10;
             });
         });
     }
