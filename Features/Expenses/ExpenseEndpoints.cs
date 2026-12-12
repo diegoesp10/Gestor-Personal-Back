@@ -1,4 +1,4 @@
-using GestorPersonal.Features.Cards;
+using GestorPersonal.Features.PaymentMethods;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace GestorPersonal.Features.Expenses;
@@ -22,16 +22,16 @@ public static class ExpenseEndpoints
         service.ListAsync(token);
 
     private static async Task<Results<Ok<ExpenseCreated>, BadRequest>> CreateAsync(
-        ExpenseRequest request, ExpenseService service, CardService cards, CancellationToken token)
+        ExpenseRequest request, ExpenseService service, PaymentMethodService methods, CancellationToken token)
     {
-        if (!await IsAcceptableAsync(request, cards, token)) return TypedResults.BadRequest();
+        if (!await IsAcceptableAsync(request, methods, token)) return TypedResults.BadRequest();
         return TypedResults.Ok(new ExpenseCreated(await service.CreateAsync(request, token)));
     }
 
     private static async Task<Results<NoContent, BadRequest, NotFound>> UpdateAsync(
-        long id, ExpenseRequest request, ExpenseService service, CardService cards, CancellationToken token)
+        long id, ExpenseRequest request, ExpenseService service, PaymentMethodService methods, CancellationToken token)
     {
-        if (!await IsAcceptableAsync(request, cards, token)) return TypedResults.BadRequest();
+        if (!await IsAcceptableAsync(request, methods, token)) return TypedResults.BadRequest();
         return await service.UpdateAsync(id, request, token) ? TypedResults.NoContent() : TypedResults.NotFound();
     }
 
@@ -39,6 +39,7 @@ public static class ExpenseEndpoints
         long id, ExpenseService service, CancellationToken token) =>
         await service.DeleteAsync(id, token) ? TypedResults.NoContent() : TypedResults.NotFound();
 
-    private static async Task<bool> IsAcceptableAsync(ExpenseRequest request, CardService cards, CancellationToken token) =>
-        request.IsValid() && (request.CardId is not { } cardId || await cards.ExistsAsync(cardId, token));
+    private static async Task<bool> IsAcceptableAsync(
+        ExpenseRequest request, PaymentMethodService methods, CancellationToken token) =>
+        request.IsValid() && (request.PaymentMethodId is not { } methodId || await methods.ExistsAsync(methodId, token));
 }

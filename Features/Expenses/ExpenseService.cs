@@ -21,7 +21,8 @@ public sealed class ExpenseService(GestorDbContext db, CurrentUser user)
 
     public Task<List<ExpenseResponse>> ListAsync(CancellationToken token) => Mine
         .OrderByDescending(e => e.Date).ThenByDescending(e => e.Id)
-        .Select(e => new ExpenseResponse(e.Id, e.Date, e.Title, e.Description, e.Category, e.CardId, e.Cents, e.Included, e.Origin))
+        .Select(e => new ExpenseResponse(
+            e.Id, e.Date, e.Title, e.Description, e.Category, e.PaymentMethodId, e.Cents, e.Included, e.Shared, e.Origin))
         .ToListAsync(token);
 
     public async Task<long> CreateAsync(ExpenseRequest request, CancellationToken token)
@@ -41,9 +42,10 @@ public sealed class ExpenseService(GestorDbContext db, CurrentUser user)
             .SetProperty(e => e.Title, title)
             .SetProperty(e => e.Description, description)
             .SetProperty(e => e.Category, request.Category)
-            .SetProperty(e => e.CardId, request.CardId)
+            .SetProperty(e => e.PaymentMethodId, request.PaymentMethodId)
             .SetProperty(e => e.Cents, request.Cents)
-            .SetProperty(e => e.Included, request.Included), token) == 1;
+            .SetProperty(e => e.Included, request.Included)
+            .SetProperty(e => e.Shared, request.Shared), token) == 1;
     }
 
     public async Task<bool> DeleteAsync(long id, CancellationToken token)
