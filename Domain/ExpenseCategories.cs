@@ -8,7 +8,8 @@ public static class ExpenseCategories
 
     private static readonly FrozenSet<string> All = new[]
     {
-        Card, "Comida", "Alquiler", "Internet", "Agua", "Energía", "Transporte", "Ocio", "Salud", "Otros"
+        Card, "Comida", "Alquiler", "Internet", "Agua", "Energía",
+        "Ropa", "Ocio", "Transporte", "Salud", "Otros"
     }.ToFrozenSet(StringComparer.Ordinal);
 
     public static bool IsValid(string? category) => category is not null && All.Contains(category);

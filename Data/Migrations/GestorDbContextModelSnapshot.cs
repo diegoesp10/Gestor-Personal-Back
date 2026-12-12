@@ -16,7 +16,7 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212220452_DatosPorUsuario";
+    public override string LastMigrationId => "20261212220923_TarjetasYDescripcion";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -66,6 +66,41 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("accounts", "dbo");
             });
 
+        modelBuilder.Entity("GestorPersonal.Domain.Card", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("LastDigits")
+                    .IsRequired()
+                    .HasColumnType("char(4)")
+                    .HasColumnName("last_digits");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("name");
+
+                b.Property<long>("UserId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId", "Name")
+                    .IsUnique();
+
+                b.ToTable("cards", "dbo", t =>
+                    {
+                        t.HasCheckConstraint("CK_cards_last_digits", "[last_digits] LIKE '[0-9][0-9][0-9][0-9]'");
+                    });
+            });
+
         modelBuilder.Entity("GestorPersonal.Domain.Expense", b =>
             {
                 var id = b.Property<long>("Id")
@@ -78,6 +113,10 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("AccountId")
                     .HasColumnType("bigint")
                     .HasColumnName("account_id");
+
+                b.Property<long?>("CardId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("card_id");
 
                 b.Property<string>("Category")
                     .IsRequired()
@@ -92,6 +131,11 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly>("Date")
                     .HasColumnType("date")
                     .HasColumnName("date");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)")
+                    .HasColumnName("description");
 
                 b.Property<string>("ExternalId")
                     .HasMaxLength(200)
@@ -121,6 +165,8 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("user_id");
 
                 b.HasKey("Id");
+
+                b.HasIndex("CardId");
 
                 b.HasIndex("AccountId", "ExternalId")
                     .IsUnique()
@@ -179,12 +225,26 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("GestorPersonal.Domain.Card", b =>
+            {
+                b.HasOne("GestorPersonal.Domain.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("GestorPersonal.Domain.Expense", b =>
             {
                 b.HasOne("GestorPersonal.Domain.Account", null)
                     .WithMany()
                     .HasForeignKey("AccountId")
                     .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("GestorPersonal.Domain.Card", null)
+                    .WithMany()
+                    .HasForeignKey("CardId")
+                    .OnDelete(DeleteBehavior.SetNull);
 
                 b.HasOne("GestorPersonal.Domain.User", null)
                     .WithMany()

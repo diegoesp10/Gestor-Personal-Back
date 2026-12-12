@@ -31,8 +31,8 @@ Fuera de desarrollo, define la conexión con la variable de entorno `ConnectionS
 
 - `Domain`: entidades y reglas.
 - `Data`: contexto, configuración de tablas y migraciones.
-- `Features`: endpoints, contratos y servicios de gastos, sesión y estado.
+- `Features`: endpoints, contratos y servicios de gastos, tarjetas, sesión y estado.
 - `Documentation`: referencia visual de la API.
 - `Banking`: punto de partida para futuras conexiones bancarias.
 
-Cada gasto y cuenta pertenece a un usuario, y la API solo devuelve o modifica los del usuario de la sesión. Las contraseñas se guardan como hash con sal (PBKDF2).
+Cada gasto, tarjeta y cuenta pertenece a un usuario, y la API solo devuelve o modifica los del usuario de la sesión. De las tarjetas solo se guardan un nombre y las cuatro últimas cifras, nunca el número completo. Las contraseñas se guardan como hash con sal (PBKDF2).

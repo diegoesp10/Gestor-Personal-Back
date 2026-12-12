@@ -1,17 +1,12 @@
 using GestorPersonal.Data;
 using GestorPersonal.Domain;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace GestorPersonal.Features.Auth;
 
 public sealed class UserService(GestorDbContext db, IPasswordHasher<User> hasher, TimeProvider clock)
 {
-    // Errores de SQL Server al repetir un valor único.
-    private const int DuplicateKey = 2601;
-    private const int UniqueConstraint = 2627;
-
     // Se verifica cuando el usuario no existe, para que la respuesta tarde lo mismo y no lo delate.
     private static readonly User Unknown = new() { Username = "" };
     private static readonly string UnknownHash = new PasswordHasher<User>().HashPassword(Unknown, Guid.NewGuid().ToString());
@@ -27,7 +22,7 @@ public sealed class UserService(GestorDbContext db, IPasswordHasher<User> hasher
             await db.SaveChangesAsync(token);
             return user;
         }
-        catch (DbUpdateException e) when (e.InnerException is SqlException { Number: DuplicateKey or UniqueConstraint })
+        catch (DbUpdateException e) when (e.IsDuplicate())
         {
             return null;
         }

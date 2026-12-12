@@ -9,5 +9,6 @@ GO
 IF USER_ID(N'gestor_app') IS NULL
     CREATE USER gestor_app FOR LOGIN gestor_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.expenses TO gestor_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.cards TO gestor_app;
 GRANT SELECT, INSERT, UPDATE ON dbo.users TO gestor_app;
 GO

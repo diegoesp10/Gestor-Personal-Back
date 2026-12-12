@@ -7,6 +7,7 @@ public sealed class GestorDbContext(DbContextOptions<GestorDbContext> options) :
 {
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<Account> Accounts => Set<Account>();
+    public DbSet<Card> Cards => Set<Card>();
     public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

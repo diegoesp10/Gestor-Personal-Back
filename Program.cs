@@ -1,6 +1,7 @@
 using GestorPersonal.Data;
 using GestorPersonal.Documentation;
 using GestorPersonal.Features.Auth;
+using GestorPersonal.Features.Cards;
 using GestorPersonal.Features.Expenses;
 using GestorPersonal.Features.Status;
 
@@ -10,6 +11,7 @@ builder.Services.AddGestorAuth();
 builder.Services.AddGestorStatus();
 builder.Services.AddGestorDocumentation();
 builder.Services.AddScoped<ExpenseService>();
+builder.Services.AddScoped<CardService>();
 
 var app = builder.Build();
 
@@ -21,6 +23,7 @@ app.UseAuthorization();
 
 app.MapAuth();
 app.MapExpenses();
+app.MapCards();
 app.MapStatus();
 app.MapGestorDocumentation();
 app.Run();
