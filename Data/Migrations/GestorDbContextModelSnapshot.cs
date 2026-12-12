@@ -16,7 +16,7 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212214848_Usuarios";
+    public override string LastMigrationId => "20261212215809_EliminarImportacionInicial";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,17 +26,6 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
-
-        modelBuilder.Entity("GestorPersonal.Data.SeedMarker", b =>
-            {
-                b.Property<string>("SeedKey")
-                    .HasColumnType("varchar(50)")
-                    .HasColumnName("seed_key");
-
-                b.HasKey("SeedKey");
-
-                b.ToTable("metadata", "dbo");
-            });
 
         modelBuilder.Entity("GestorPersonal.Domain.Account", b =>
             {

@@ -23,12 +23,10 @@ Fuera de desarrollo, define la conexión con la variable de entorno `ConnectionS
 - Crear: `dotnet ef migrations add NombreDelCambio -o Data/Migrations`
 - Aplicar: `dotnet ef database update`
 
-Si existe `datos/inicial.json`, sus gastos se importan una sola vez al aplicar las migraciones. Esa carpeta está ignorada porque contiene datos personales.
-
 ## Estructura
 
 - `Domain`: entidades y reglas.
-- `Data`: contexto, configuración de tablas, migraciones e importación inicial.
+- `Data`: contexto, configuración de tablas y migraciones.
 - `Features`: endpoints, contratos y servicios de gastos, sesión y estado.
 - `Documentation`: referencia visual de la API.
 - `Banking`: punto de partida para futuras conexiones bancarias.

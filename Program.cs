@@ -5,7 +5,7 @@ using GestorPersonal.Features.Expenses;
 using GestorPersonal.Features.Status;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddGestorData(builder.Configuration, builder.Environment);
+builder.Services.AddGestorData(builder.Configuration);
 builder.Services.AddGestorAuth();
 builder.Services.AddGestorStatus();
 builder.Services.AddGestorDocumentation();
