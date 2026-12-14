@@ -16,7 +16,7 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212221801_RepartoYMediosDePago";
+    public override string LastMigrationId => "20261214134531_TransferenciasEntreCuentas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -37,33 +37,91 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
                 b.Property<string>("ExternalId")
-                    .IsRequired()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)")
                     .HasColumnName("external_id");
 
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasColumnType("varchar(10)")
+                    .HasColumnName("kind");
+
+                b.Property<string>("LastDigits")
+                    .HasColumnType("char(4)")
+                    .HasColumnName("last_digits");
+
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasMaxLength(120)
-                    .HasColumnType("nvarchar(120)")
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
                     .HasColumnName("name");
 
+                b.Property<long?>("OpeningCents")
+                    .HasColumnType("bigint")
+                    .HasColumnName("opening_cents");
+
                 b.Property<string>("Provider")
-                    .IsRequired()
                     .HasMaxLength(80)
                     .HasColumnType("nvarchar(80)")
                     .HasColumnName("provider");
 
-                b.Property<long>("UserId")
-                    .HasColumnType("bigint")
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier")
                     .HasColumnName("user_id");
 
                 b.HasKey("Id");
 
-                b.HasIndex("UserId", "Provider", "ExternalId")
+                b.HasIndex("UserId", "Name")
                     .IsUnique();
 
-                b.ToTable("accounts", "dbo");
+                b.HasIndex("UserId", "Provider", "ExternalId")
+                    .IsUnique()
+                    .HasFilter("[provider] IS NOT NULL AND [external_id] IS NOT NULL");
+
+                b.ToTable("accounts", "dbo", t =>
+                    {
+                        t.HasCheckConstraint("CK_accounts_last_digits", "[last_digits] LIKE '[0-9][0-9][0-9][0-9]'");
+                    });
+            });
+
+        modelBuilder.Entity("GestorPersonal.Domain.Card", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<long>("AccountId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("account_id");
+
+                b.Property<string>("LastDigits")
+                    .HasColumnType("char(4)")
+                    .HasColumnName("last_digits");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("name");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AccountId");
+
+                b.HasIndex("UserId", "Name")
+                    .IsUnique();
+
+                b.ToTable("cards", "dbo", t =>
+                    {
+                        t.HasCheckConstraint("CK_cards_last_digits", "[last_digits] LIKE '[0-9][0-9][0-9][0-9]'");
+                    });
             });
 
         modelBuilder.Entity("GestorPersonal.Domain.Expense", b =>
@@ -75,9 +133,13 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<long?>("AccountId")
+                b.Property<long>("AccountId")
                     .HasColumnType("bigint")
                     .HasColumnName("account_id");
+
+                b.Property<long?>("CardId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("card_id");
 
                 b.Property<string>("Category")
                     .IsRequired()
@@ -115,10 +177,6 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(30)")
                     .HasColumnName("origin");
 
-                b.Property<long?>("PaymentMethodId")
-                    .HasColumnType("bigint")
-                    .HasColumnName("payment_method_id");
-
                 b.Property<bool>("Shared")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("bit")
@@ -131,18 +189,18 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(100)")
                     .HasColumnName("title");
 
-                b.Property<long>("UserId")
-                    .HasColumnType("bigint")
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier")
                     .HasColumnName("user_id");
 
                 b.HasKey("Id");
 
-                b.HasIndex("PaymentMethodId");
+                b.HasIndex("CardId");
 
                 b.HasIndex("AccountId", "ExternalId")
                     .IsUnique()
                     .HasDatabaseName("bank_entry")
-                    .HasFilter("[account_id] IS NOT NULL AND [external_id] IS NOT NULL");
+                    .HasFilter("[external_id] IS NOT NULL");
 
                 b.HasIndex("UserId", "Date")
                     .HasDatabaseName("by_user_date");
@@ -153,7 +211,7 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
-        modelBuilder.Entity("GestorPersonal.Domain.PaymentMethod", b =>
+        modelBuilder.Entity("GestorPersonal.Domain.ExpenseReceipt", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -162,45 +220,225 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<string>("Kind")
-                    .IsRequired()
-                    .HasColumnType("varchar(10)")
-                    .HasColumnName("kind");
+                b.Property<byte[]>("Content")
+                    .HasColumnType("varbinary(max)")
+                    .HasColumnName("content");
 
-                b.Property<string>("LastDigits")
-                    .IsRequired()
-                    .HasColumnType("char(4)")
-                    .HasColumnName("last_digits");
+                b.Property<string>("ContentType")
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("content_type");
+
+                b.Property<long>("ExpenseId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("expense_id");
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasMaxLength(40)
-                    .HasColumnType("nvarchar(40)")
+                    .HasMaxLength(180)
+                    .HasColumnType("nvarchar(180)")
                     .HasColumnName("name");
 
-                b.Property<long>("UserId")
+                b.Property<int>("Size")
+                    .HasColumnType("int")
+                    .HasColumnName("size_bytes");
+
+                b.Property<string>("Url")
+                    .HasMaxLength(2048)
+                    .HasColumnType("nvarchar(2048)")
+                    .HasColumnName("url");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ExpenseId");
+
+                b.ToTable("expense_receipts", "dbo", t =>
+                    {
+                        t.HasCheckConstraint("CK_expense_receipt_source", "([url] IS NOT NULL AND [content] IS NULL AND [content_type] IS NULL AND [size_bytes] = 0) OR ([url] IS NULL AND [content] IS NOT NULL AND [content_type] IS NOT NULL AND [size_bytes] BETWEEN 1 AND 8388608)");
+                    });
+            });
+
+        modelBuilder.Entity("GestorPersonal.Domain.Income", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
                     .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<long>("AccountId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("account_id");
+
+                b.Property<long>("Cents")
+                    .HasColumnType("bigint")
+                    .HasColumnName("cents");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date")
+                    .HasColumnName("date");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)")
+                    .HasColumnName("description");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)")
+                    .HasColumnName("kind");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)")
+                    .HasColumnName("title");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier")
                     .HasColumnName("user_id");
 
                 b.HasKey("Id");
 
-                b.HasIndex("UserId", "Name")
+                b.HasIndex("AccountId");
+
+                b.HasIndex("UserId", "Date")
+                    .HasDatabaseName("incomes_by_user_date");
+
+                b.ToTable("incomes", "dbo", t =>
+                    {
+                        t.HasCheckConstraint("CK_incomes_cents", "[cents] > 0");
+                    });
+            });
+
+        modelBuilder.Entity("GestorPersonal.Domain.Menu", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Area")
+                    .IsRequired()
+                    .HasColumnType("varchar(10)")
+                    .HasColumnName("area");
+
+                b.Property<string>("Icon")
+                    .IsRequired()
+                    .HasColumnType("varchar(20)")
+                    .HasColumnName("icon");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(33)
+                    .HasColumnType("nvarchar(33)")
+                    .HasColumnName("name");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId", "Area", "Name")
                     .IsUnique();
 
-                b.ToTable("payment_methods", "dbo", t =>
+                b.ToTable("menus", "dbo");
+            });
+
+        modelBuilder.Entity("GestorPersonal.Domain.Refuel", b =>
+            {
+                b.Property<long>("ExpenseId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("expense_id");
+
+                b.Property<long>("EarnedCents")
+                    .HasColumnType("bigint")
+                    .HasColumnName("earned_cents");
+
+                b.Property<long>("SavedCents")
+                    .HasColumnType("bigint")
+                    .HasColumnName("saved_cents");
+
+                b.Property<string>("Station")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)")
+                    .HasColumnName("station");
+
+                b.Property<TimeOnly>("Time")
+                    .HasPrecision(0)
+                    .HasColumnType("time(0)")
+                    .HasColumnName("time");
+
+                b.HasKey("ExpenseId");
+
+                b.ToTable("refuels", "dbo", t =>
                     {
-                        t.HasCheckConstraint("CK_payment_methods_last_digits", "[last_digits] LIKE '[0-9][0-9][0-9][0-9]'");
+                        t.HasCheckConstraint("CK_refuels_cents", "[saved_cents] >= 0 AND [earned_cents] >= 0");
+                    });
+            });
+
+        modelBuilder.Entity("GestorPersonal.Domain.Transfer", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<long>("Cents")
+                    .HasColumnType("bigint")
+                    .HasColumnName("cents");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date")
+                    .HasColumnName("date");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)")
+                    .HasColumnName("description");
+
+                b.Property<long?>("FromAccountId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("from_account_id");
+
+                b.Property<long?>("ToAccountId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("to_account_id");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("FromAccountId");
+
+                b.HasIndex("ToAccountId");
+
+                b.HasIndex("UserId", "Date")
+                    .HasDatabaseName("transfers_by_user_date");
+
+                b.ToTable("transfers", "dbo", t =>
+                    {
+                        t.HasCheckConstraint("CK_transfers_accounts", "([from_account_id] IS NOT NULL OR [to_account_id] IS NOT NULL) AND ([from_account_id] IS NULL OR [to_account_id] IS NULL OR [from_account_id] <> [to_account_id])");
+
+                        t.HasCheckConstraint("CK_transfers_cents", "[cents] > 0");
                     });
             });
 
         modelBuilder.Entity("GestorPersonal.Domain.User", b =>
             {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint")
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier")
                     .HasColumnName("id");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasPrecision(0)
@@ -236,16 +474,32 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("GestorPersonal.Domain.Card", b =>
+            {
+                b.HasOne("GestorPersonal.Domain.Account", null)
+                    .WithMany("Cards")
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("GestorPersonal.Domain.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("GestorPersonal.Domain.Expense", b =>
             {
                 b.HasOne("GestorPersonal.Domain.Account", null)
                     .WithMany()
                     .HasForeignKey("AccountId")
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
 
-                b.HasOne("GestorPersonal.Domain.PaymentMethod", null)
+                b.HasOne("GestorPersonal.Domain.Card", null)
                     .WithMany()
-                    .HasForeignKey("PaymentMethodId")
+                    .HasForeignKey("CardId")
                     .OnDelete(DeleteBehavior.SetNull);
 
                 b.HasOne("GestorPersonal.Domain.User", null)
@@ -255,13 +509,77 @@ partial class GestorDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("GestorPersonal.Domain.PaymentMethod", b =>
+        modelBuilder.Entity("GestorPersonal.Domain.ExpenseReceipt", b =>
+            {
+                b.HasOne("GestorPersonal.Domain.Expense", null)
+                    .WithMany("Receipts")
+                    .HasForeignKey("ExpenseId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("GestorPersonal.Domain.Income", b =>
+            {
+                b.HasOne("GestorPersonal.Domain.Account", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("GestorPersonal.Domain.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("GestorPersonal.Domain.Menu", b =>
             {
                 b.HasOne("GestorPersonal.Domain.User", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("GestorPersonal.Domain.Refuel", b =>
+            {
+                b.HasOne("GestorPersonal.Domain.Expense", null)
+                    .WithOne("Refuel")
+                    .HasForeignKey("GestorPersonal.Domain.Refuel", "ExpenseId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("GestorPersonal.Domain.Transfer", b =>
+            {
+                b.HasOne("GestorPersonal.Domain.Account", null)
+                    .WithMany()
+                    .HasForeignKey("FromAccountId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("GestorPersonal.Domain.Account", null)
+                    .WithMany()
+                    .HasForeignKey("ToAccountId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("GestorPersonal.Domain.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("GestorPersonal.Domain.Account", b =>
+            {
+                b.Navigation("Cards");
+            });
+
+        modelBuilder.Entity("GestorPersonal.Domain.Expense", b =>
+            {
+                b.Navigation("Receipts");
+
+                b.Navigation("Refuel");
             });
 #pragma warning restore 612, 618
     }

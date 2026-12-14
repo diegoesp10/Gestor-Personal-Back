@@ -9,6 +9,12 @@ GO
 IF USER_ID(N'gestor_app') IS NULL
     CREATE USER gestor_app FOR LOGIN gestor_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.expenses TO gestor_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.payment_methods TO gestor_app;
+GRANT SELECT, INSERT, DELETE ON dbo.expense_receipts TO gestor_app;
+GRANT SELECT ON dbo.refuels TO gestor_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.incomes TO gestor_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.transfers TO gestor_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.menus TO gestor_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.accounts TO gestor_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON dbo.cards TO gestor_app;
 GRANT SELECT, INSERT, UPDATE ON dbo.users TO gestor_app;
 GO
