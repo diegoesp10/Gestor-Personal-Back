@@ -2,14 +2,12 @@ bin
 obj
 *.user
 datos
-sql
 tests
 .env
 Dockerfile
 .dockerignore
 .vs
 *.slnx
-*.ps1
 global.json
 dotnet-tools.json
 README.md

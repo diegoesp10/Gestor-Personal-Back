@@ -12,7 +12,14 @@ Necesitas el SDK de .NET 11 y SQL Server.
    dotnet user-secrets set "ConnectionStrings:DatabaseConnection" "Data Source=localhost;Initial Catalog=GestorPersonal;Integrated Security=True;Encrypt=False"
    ```
 
-2. Crea la base de datos con `powershell -ExecutionPolicy Bypass -File .\preparar-bd.ps1`.
+2. Crea la base de datos con las migraciones de EF Core:
+
+   ```powershell
+   dotnet tool restore
+   dotnet restore
+   dotnet ef database update
+   ```
+
 3. Abre `GestorPersonal.slnx` y pulsa F5, o ejecuta `dotnet run`. La API arranca en http://localhost:5190 y `/docs` muestra los endpoints (solo en desarrollo).
 4. Guarda la respuesta que permite crear usuarios y abre `/crearusuario` en la web. Sin ella, el alta está cerrada:
 
@@ -24,8 +31,25 @@ Fuera de desarrollo, define la conexión con la variable de entorno `ConnectionS
 
 ## Migraciones
 
-- Crear: `dotnet ef migrations add NombreDelCambio -o Data/Migrations`
-- Aplicar: `dotnet ef database update`
+| Acción | Terminal | Consola del Administrador de paquetes (Visual Studio) |
+| --- | --- | --- |
+| Crear | `dotnet ef migrations add NombreDelCambio -o Data/Migrations` | `Add-Migration NombreDelCambio -OutputDir Data/Migrations` |
+| Aplicar | `dotnet ef database update` | `Update-Database` |
+| Ver su estado | `dotnet ef migrations list` | `Get-Migration` |
+
+La API no cambia la base de datos al arrancar. Se usan los paquetes de Microsoft `Microsoft.EntityFrameworkCore.SqlServer` (acceso a datos), `.Design` (generación de migraciones) y `.Tools` (comandos de Visual Studio).
+
+### Usuario de SQL para Docker
+
+En desarrollo se entra con el usuario de Windows y esto no hace falta. Para el contenedor, guarda una contraseña de 24 a 100 letras, cifras, `!` o `_` antes de aplicar las migraciones:
+
+```powershell
+dotnet user-secrets set "Database:AppPassword" "tu-contraseña"
+```
+
+`dotnet ef database update` crea entonces `gestor_app`, que solo tiene los permisos del rol `gestor_api`: leer y escribir datos, sin tocar la estructura. Requiere el modo de autenticación mixto de SQL Server. Si el usuario ya existe, no cambia su contraseña.
+
+Una migración que cree una tabla debe conceder sus permisos a `gestor_api`.
 
 ## Estructura
 

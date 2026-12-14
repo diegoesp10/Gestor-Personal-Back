@@ -12,6 +12,7 @@ public static class DataServiceExtensions
             ?? throw new InvalidOperationException($"Falta ConnectionStrings:{ConnectionName}. Configúrala con: dotnet user-secrets set.");
 
         return services.AddDbContextPool<GestorDbContext>(options => options
-            .UseSqlServer(connection, sql => sql.EnableRetryOnFailure()));
+            .UseSqlServer(connection, sql => sql.EnableRetryOnFailure())
+            .UseSeeding((context, _) => DatabaseLogin.Ensure(context, configuration[DatabaseLogin.PasswordKey])));
     }
 }
